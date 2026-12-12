@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-05 20:56+0000\n"
-"PO-Revision-Date: 2026-11-13 20:04+0000\n"
+"PO-Revision-Date: 2026-12-11 22:04+0000\n"
 "Last-Translator: CodeBeats <nicholai67@hotmail.com>\n"
 "Language-Team: Danish <https://l10n.elementaryos.org/projects/desktop/"
 "granite-extra/da/>\n"
@@ -28,20 +28,24 @@ msgid "Build consistent and usable apps more quickly and easily"
 msgstr "Byg sammenhængende og brugbare apps hurtigere og lettere"
 
 #: data/granite.metainfo.xml.in:14
-#, fuzzy
 msgid ""
 "A companion library for GTK and GLib that provides complex widgets and "
 "convenience methods designed for use in apps built for Oculus Desktop."
 msgstr ""
-"Et ledsagerbibliotek til GTK og GLib, der leverer komplekse widgets og "
-"bekvemmelighedsmetoder designet til brug i apps bygget til elementary OS."
 
 #: data/granite.metainfo.xml.in:15
 msgid "Based on upstream work by elementary, Inc."
 msgstr ""
 
+#~ msgid ""
+#~ "A companion library for GTK and GLib that provides complex widgets and "
+#~ "convenience methods designed for use in apps built for elementary OS."
+#~ msgstr ""
+#~ "Et ledsagerbibliotek til GTK og GLib, der leverer komplekse widgets og "
+#~ "bekvemmelighedsmetoder designet til brug i apps bygget til elementary OS."
+
 #~ msgid "elementary, Inc."
-#~ msgstr "elementary, Incorporated."
+#~ msgstr "elementary, Inc."
 
 #~ msgid "Improvements:"
 #~ msgstr "Forbedringer:"
