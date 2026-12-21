@@ -5,4 +5,9 @@
     color: var(--bg-level-1);
     margin: rem(6px);
     padding: rem(6px);
+
+    // A framed button keeps its own background, so it needs the normal text color, not the inverted one inherited here
+    button.text-button:not(.flat):not(.suggested):not(.destructive) {
+        color: var(--fg-color);
+    }
 }
