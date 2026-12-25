@@ -100,8 +100,10 @@ public class Granite.ListItem : Gtk.Widget {
             update_property (Gtk.AccessibleProperty.DESCRIPTION, description, -1);
 
             if (description == null || description == "") {
-                text_box.remove (description_label);
-            } else {
+                if (description_label.parent != null) {
+                    text_box.remove (description_label);
+                }
+            } else if (description_label.parent == null) {
                 text_box.append (description_label);
             }
         });

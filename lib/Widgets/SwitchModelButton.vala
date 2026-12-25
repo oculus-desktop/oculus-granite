@@ -75,6 +75,7 @@ public class Granite.SwitchModelButton : Gtk.ToggleButton {
         bind_property ("text", label, "label");
         bind_property ("description", description_label, "label");
         bind_property ("active", button_switch, "active", BIDIRECTIONAL | SYNC_CREATE);
+        button_switch.bind_property ("active", description_revealer, "reveal-child", SYNC_CREATE);
 
         var controller = new Gtk.GestureClick ();
         add_controller (controller);
@@ -92,10 +93,11 @@ public class Granite.SwitchModelButton : Gtk.ToggleButton {
             update_property (Gtk.AccessibleProperty.DESCRIPTION, description, -1);
 
             if (description == null || description == "") {
-                box.remove (description_revealer);
-            } else {
+                if (description_revealer.parent != null) {
+                    box.remove (description_revealer);
+                }
+            } else if (description_revealer.parent == null) {
                 box.append (description_revealer);
-                button_switch.bind_property ("active", description_revealer, "reveal-child", GLib.BindingFlags.SYNC_CREATE);
             }
         });
     }
