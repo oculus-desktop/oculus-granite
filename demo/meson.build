@@ -1,13 +1,8 @@
 subdir('data')
 
-executable(
-    meson.project_name() + '-demo',
-
-    gresource,
-
-    'GraniteDemo.vala',
+# Everything but the application itself, which the tests build too
+demo_sources = files(
     'DemoPage.vala',
-
     'Views/ApplicationView.vala',
     'Views/BoxView.vala',
     'Views/ControlsView.vala',
@@ -24,8 +19,18 @@ executable(
     'Views/UtilsView.vala',
     'Views/VideoView.vala',
     'Views/WelcomeView.vala',
+)
+demo_resources = gresource
 
-    dependencies: [
+executable(
+    meson.project_name() + '-demo',
+
+    gresource,
+
+    'GraniteDemo.vala',
+    demo_sources,
+
+        dependencies: [
         libgranite_dep,
         dependency('shumate-1.0')
     ],

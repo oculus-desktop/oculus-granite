@@ -266,6 +266,8 @@ public class Granite.HyperTextView : Gtk.TextView {
     }
 
     private void on_buffer_changed () {
+        // The links noted so far are tags of the buffer that was replaced
+        uri_text_tags.remove_all ();
         buffer_connect (buffer);
         buffer.changed ();
     }

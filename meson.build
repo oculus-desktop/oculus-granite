@@ -60,7 +60,6 @@ i18n = import('i18n')
 subdir('lib')
 subdir('data')
 subdir('po')
-subdir('tests')
 
 if get_option('documentation')
     subdir('doc')
@@ -69,6 +68,8 @@ endif
 if get_option('demo')
     subdir('demo')
 endif
+
+subdir('tests')
 
 gnome.post_install(
     gtk_update_icon_cache: true

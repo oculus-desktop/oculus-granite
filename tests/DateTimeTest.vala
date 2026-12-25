@@ -6,27 +6,27 @@
 // Date and time wording, and the accelerator and colour helpers.
 
 void test_formats () {
-    assert (Granite.DateTime.get_default_time_format () == "%H:%M");
-    assert (Granite.DateTime.get_default_time_format (false, true) == "%H:%M:%S");
-    assert (Granite.DateTime.get_default_time_format (true) == "%-l:%M %p");
-    assert (Granite.DateTime.get_default_time_format (true, true) == "%-l:%M:%S %p");
+    assert_cmpstr (Granite.DateTime.get_default_time_format (), CompareOperator.EQ, "%H:%M");
+    assert_cmpstr (Granite.DateTime.get_default_time_format (false, true), CompareOperator.EQ, "%H:%M:%S");
+    assert_cmpstr (Granite.DateTime.get_default_time_format (true), CompareOperator.EQ, "%-l:%M %p");
+    assert_cmpstr (Granite.DateTime.get_default_time_format (true, true), CompareOperator.EQ, "%-l:%M:%S %p");
 
-    assert (Granite.DateTime.get_default_date_format (true, true, true) == "%a, %b %e, %Y");
-    assert (Granite.DateTime.get_default_date_format (false, true, true) == "%b %e %Y");
-    assert (Granite.DateTime.get_default_date_format (false, false, true) == "%Y");
-    assert (Granite.DateTime.get_default_date_format (false, true, false) == "%b %e");
-    assert (Granite.DateTime.get_default_date_format (true, false, true) == "%a %Y");
-    assert (Granite.DateTime.get_default_date_format (true, false, false) == "%a");
-    assert (Granite.DateTime.get_default_date_format (true, true, false) == "%a, %b %e");
-    assert (Granite.DateTime.get_default_date_format (false, false, false) == "%b");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (true, true, true), CompareOperator.EQ, "%a, %b %e, %Y");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (false, true, true), CompareOperator.EQ, "%b %e %Y");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (false, false, true), CompareOperator.EQ, "%Y");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (false, true, false), CompareOperator.EQ, "%b %e");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (true, false, true), CompareOperator.EQ, "%a %Y");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (true, false, false), CompareOperator.EQ, "%a");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (true, true, false), CompareOperator.EQ, "%a, %b %e");
+    assert_cmpstr (Granite.DateTime.get_default_date_format (false, false, false), CompareOperator.EQ, "%b");
 }
 
 void test_durations () {
-    assert (Granite.DateTime.seconds_to_time (0) == "00:00");
-    assert (Granite.DateTime.seconds_to_time (75) == "01:15");
-    assert (Granite.DateTime.seconds_to_time (-75) == "-1:15");
-    assert (Granite.DateTime.seconds_to_time (3 * 3600 + 5 * 60 + 7) == "3:05:07");
-    assert (Granite.DateTime.seconds_to_time (-3600) == "-1:00:00");
+    assert_cmpstr (Granite.DateTime.seconds_to_time (0), CompareOperator.EQ, "00:00");
+    assert_cmpstr (Granite.DateTime.seconds_to_time (75), CompareOperator.EQ, "01:15");
+    assert_cmpstr (Granite.DateTime.seconds_to_time (-75), CompareOperator.EQ, "-1:15");
+    assert_cmpstr (Granite.DateTime.seconds_to_time (3 * 3600 + 5 * 60 + 7), CompareOperator.EQ, "3:05:07");
+    assert_cmpstr (Granite.DateTime.seconds_to_time (-3600), CompareOperator.EQ, "-1:00:00");
 }
 
 string relative (DateTime when) {
@@ -35,40 +35,40 @@ string relative (DateTime when) {
 
 void test_relative () {
     var now = new DateTime.now_local ();
-    assert (relative (new DateTime.from_unix_utc (0)) == "Never");
-    assert (relative (now.add_days (-1)) == "Yesterday");
-    assert (relative (now.add_days (1)) == "Tomorrow");
-    assert (relative (now.add_days (-3)) == now.add_days (-3).format ("%a"));
-    assert (relative (now.add_years (-2)) == now.add_years (-2).format ("%x"));
+    assert_cmpstr (relative (new DateTime.from_unix_utc (0)), CompareOperator.EQ, "Never");
+    assert_cmpstr (relative (now.add_days (-1)), CompareOperator.EQ, "Yesterday");
+    assert_cmpstr (relative (now.add_days (1)), CompareOperator.EQ, "Tomorrow");
+    assert_cmpstr (relative (now.add_days (-3)), CompareOperator.EQ, now.add_days (-3).format ("%a"));
+    assert_cmpstr (relative (now.add_years (-2)), CompareOperator.EQ, now.add_years (-2).format ("%x"));
     var far = now.add_days (now.get_day_of_year () > 180 ? -40 : 40);
-    assert (relative (far) == far.format ("%b %e"));
+    assert_cmpstr (relative (far), CompareOperator.EQ, far.format ("%b %e"));
 
     // Only meaningful where the shifted time is still today
     var soon = now.add_seconds (-5);
     if (Granite.DateTime.is_same_day (soon, now)) {
-        assert (relative (soon) == "Now");
+        assert_cmpstr (relative (soon), CompareOperator.EQ, "Now");
     }
     var earlier = now.add_minutes (-5);
     if (Granite.DateTime.is_same_day (earlier, now)) {
-        assert (relative (earlier) == "5m ago");
+        assert_cmpstr (relative (earlier), CompareOperator.EQ, "5m ago");
     }
     var hours = now.add_minutes (-125);
     if (Granite.DateTime.is_same_day (hours, now)) {
-        assert (relative (hours) == "2h ago");
+        assert_cmpstr (relative (hours), CompareOperator.EQ, "2h ago");
     }
     var shortly = now.add_seconds (10 * 60 + 30);
     if (Granite.DateTime.is_same_day (shortly, now)) {
-        assert (relative (shortly) == "in 10m");
+        assert_cmpstr (relative (shortly), CompareOperator.EQ, "in 10m");
     }
     var later = now.add_minutes (185);
     if (Granite.DateTime.is_same_day (later, now)) {
-        assert (relative (later) == "in 3h");
+        assert_cmpstr (relative (later), CompareOperator.EQ, "in 3h");
     }
 }
 
 void test_accels () {
-    assert (Granite.accel_to_string (null) == "");
-    assert (Granite.accel_to_string ("<Super><Shift><Control><Alt>a") == "Super + Shift + Ctrl + Alt + A");
+    assert_cmpstr (Granite.accel_to_string (null), CompareOperator.EQ, "");
+    assert_cmpstr (Granite.accel_to_string ("<Super><Shift><Control><Alt>a"), CompareOperator.EQ, "Super + Shift + Ctrl + Alt + A");
     string[] keys = {
         "Up", "Down", "Left", "Right", "Alt_L", "Alt_R", "backslash", "Control_R", "Control_L", "minus", "plus",
         "equal", "Return", "Shift_L", "Shift_R"
@@ -78,21 +78,21 @@ void test_accels () {
         "Enter", "Left Shift", "Right Shift"
     };
     for (int i = 0; i < keys.length; i++) {
-        assert (Granite.accel_to_string (keys[i]) == words[i]);
+        assert_cmpstr (Granite.accel_to_string (keys[i]), CompareOperator.EQ, words[i]);
     }
 
-    assert (Granite.markup_accel_tooltip (null) == "");
-    assert (Granite.markup_accel_tooltip ({}, "Save") == "Save");
+    assert_cmpstr (Granite.markup_accel_tooltip (null), CompareOperator.EQ, "");
+    assert_cmpstr (Granite.markup_accel_tooltip ({}, "Save"), CompareOperator.EQ, "Save");
     var tooltip = Granite.markup_accel_tooltip ({ "<Control>s", "", "<Control>s", "F2" }, "Save");
     // The same keys are only named once
-    assert (tooltip == "Save\n" + Granite.TOOLTIP_SECONDARY_TEXT_MARKUP.printf ("Ctrl + S, F2"));
+    assert_cmpstr (tooltip, CompareOperator.EQ, "Save\n" + Granite.TOOLTIP_SECONDARY_TEXT_MARKUP.printf ("Ctrl + S, F2"));
 }
 
 void test_contrast () {
     Gdk.RGBA navy = { 0.0f, 0.0f, 0.3f, 1.0f };
     Gdk.RGBA cream = { 1.0f, 0.98f, 0.9f, 1.0f };
-    assert (Granite.contrasting_foreground_color (navy).red == 1.0f);
-    assert (Granite.contrasting_foreground_color (cream).red == 0.0f);
+    assert_cmpfloat (Granite.contrasting_foreground_color (navy).red, CompareOperator.EQ, 1.0f);
+    assert_cmpfloat (Granite.contrasting_foreground_color (cream).red, CompareOperator.EQ, 0.0f);
 }
 
 int main (string[] args) {
