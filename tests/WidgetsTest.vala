@@ -161,8 +161,26 @@ void test_switch_model_button () {
     var revealer = (Gtk.Revealer) all (button, typeof (Gtk.Revealer))[0];
     button.active = true;
     assert (revealer.reveal_child);
+    button.description = "Cooler colors";
+    assert (all (button, typeof (Gtk.Revealer)).length == 1);
     button.description = null;
     assert (all (button, typeof (Gtk.Revealer)).length == 0);
+    button.description = "";
+    button.description = "Back again";
+    assert (((Gtk.Revealer) all (button, typeof (Gtk.Revealer))[0]).reveal_child);
+}
+
+void test_list_item () {
+    var item = new Granite.ListItem () { text = "Item" };
+    item.description = "";
+    assert (all (item, typeof (Gtk.Label)).length == 1);
+    item.description = "First";
+    item.description = "Second";
+    label_saying (item, "Second");
+    assert (all (item, typeof (Gtk.Label)).length == 2);
+    item.description = null;
+    item.description = "";
+    assert (all (item, typeof (Gtk.Label)).length == 1);
 }
 
 void test_tool_box () {
@@ -240,6 +258,7 @@ int main (string[] args) {
     Test.add_func ("/granite/placeholder", test_placeholder);
     Test.add_func ("/granite/message-dialog", test_message_dialog);
     Test.add_func ("/granite/switch-model-button", test_switch_model_button);
+    Test.add_func ("/granite/list-item", test_list_item);
     Test.add_func ("/granite/tool-box", test_tool_box);
     Test.add_func ("/granite/validated-entry", test_validated_entry);
     Test.add_func ("/granite/back-button", test_back_button);
