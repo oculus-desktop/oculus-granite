@@ -12,6 +12,7 @@ public class Granite.StyleManager : Object {
     private static Gtk.CssProvider? accent_provider = null;
     private static Gtk.CssProvider? base_provider = null;
     private static Gtk.CssProvider? app_provider = null;
+    private static bool stained_glass = false;
     private static HashTable<Gdk.Display, StyleManager>? style_managers_by_displays;
 
     /**
@@ -87,11 +88,34 @@ public class Granite.StyleManager : Object {
         granite_settings.notify["accent-color"].connect (update_accent_color);
         notify["color-scheme"].connect (update_color_scheme);
 
+        granite_settings.notify["stained-glass"].connect (update_theme);
+        gtk_settings.notify["gtk-interface-contrast"].connect (update_contrast);
+
         update_accent_color ();
+        update_theme ();
         update_color_scheme ();
 
         var icon_theme = Gtk.IconTheme.get_for_display (display);
         icon_theme.add_resource_path ("/io/elementary/granite");
+    }
+
+    // Stained Glass is a whole stylesheet of its own, so that its rules can yield to Watson's where they should
+    private void update_theme () {
+        var wanted = Granite.Settings.get_default ().stained_glass;
+        if (wanted != stained_glass) {
+            stained_glass = wanted;
+            base_provider.load_from_resource (
+                wanted ? "/io/elementary/granite/Glass.css" : "/io/elementary/granite/Gtk.css"
+            );
+        }
+
+        update_contrast ();
+    }
+
+    // Only Stained Glass has rules for high contrast
+    private void update_contrast () {
+        var contrast = Gtk.Settings.get_for_display (display).gtk_interface_contrast;
+        base_provider.prefers_contrast = stained_glass ? contrast : Gtk.InterfaceContrast.NO_PREFERENCE;
     }
 
     private void update_color_scheme () {

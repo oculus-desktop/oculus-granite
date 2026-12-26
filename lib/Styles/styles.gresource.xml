@@ -2,6 +2,7 @@
 <gresources>
   <gresource prefix="/io/elementary/granite">
     <file alias="Gtk.css" compressed="true">gtk.css</file>
+    <file alias="Glass.css" compressed="true">glass.css</file>
     <file compressed="true">Assets/color-wheel.png</file>
   </gresource>
 

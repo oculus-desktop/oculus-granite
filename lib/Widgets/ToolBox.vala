@@ -25,11 +25,13 @@ public class Granite.ToolBox : Gtk.Widget, Gtk.Accessible {
             return_if_fail (value.parent == null);
 
             _content = value;
-            _content.insert_after (this, top_handle);
+            page.append (_content);
         }
     }
 
     private Gtk.Box bottom_box;
+    // Holds the content, so that there is something to paint behind its margins when the window is see-through
+    private Gtk.Box page;
     private Gtk.Box top_box;
     private Gtk.WindowHandle top_handle;
 
@@ -57,8 +59,51 @@ public class Granite.ToolBox : Gtk.Widget, Gtk.Accessible {
             child = bottom_box
         };
 
+        page = new Gtk.Box (VERTICAL, 0);
+        page.add_css_class ("page");
+
         top_handle.set_parent (this);
-        bottom_handle.insert_after (this, top_handle);
+        page.insert_after (this, top_handle);
+        bottom_handle.insert_after (this, page);
+
+        // Under Stained Glass the page reaches from bar to bar, however short the content
+        var granite_settings = Granite.Settings.get_default ();
+        page.vexpand = granite_settings.stained_glass;
+        granite_settings.notify["stained-glass"].connect (update_page);
+
+        map.connect (mark_glass_window);
+    }
+
+    private void update_page () {
+        page.vexpand = Granite.Settings.get_default ().stained_glass;
+    }
+
+    // The page filling the ToolBox says nothing about whether the ToolBox wants to grow in its own parent
+    protected override void compute_expand_internal (out bool hexpand, out bool vexpand) {
+        hexpand = false;
+        vexpand = false;
+        for (var child = get_first_child (); child != null; child = child.get_next_sibling ()) {
+            var widget = child == page ? _content : child;
+            if (widget != null) {
+                hexpand = hexpand || widget.compute_expand (HORIZONTAL);
+                vexpand = vexpand || widget.compute_expand (VERTICAL);
+            }
+        }
+    }
+
+    /* A window made of a sidebar and a page, both of them ToolBoxes, has everything Stained Glass needs to let the
+     * window itself be see-through. The class does nothing under Watson.
+     */
+    private void mark_glass_window () {
+        var paned = parent as Gtk.Paned;
+        if (paned == null || !(paned.parent is Gtk.Window) || !has_css_class ("sidebar")) {
+            return;
+        }
+
+        var other = paned.start_child == this ? paned.end_child : paned.start_child;
+        if (other is Granite.ToolBox) {
+            paned.parent.add_css_class ("glass");
+        }
     }
 
     ~ToolBox () {
@@ -96,7 +141,7 @@ public class Granite.ToolBox : Gtk.Widget, Gtk.Accessible {
         }
 
         if (widget == content) {
-            widget.unparent ();
+            page.remove (widget);
         }
     }
 }

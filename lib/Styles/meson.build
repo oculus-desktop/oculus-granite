@@ -32,6 +32,19 @@ gtk_stylesheet_dark_deps = custom_target(
     build_always_stale: true
 )
 
+glass_stylesheet_deps = custom_target(
+    'Glass.scss',
+    input: 'Glass.scss',
+    output: 'glass.css',
+    command: [
+        sassc,
+        sassc_opts,
+        '@INPUT@',
+        '@OUTPUT@',
+    ],
+    build_always_stale: true
+)
+
 stylesheet_resource = gnome.compile_resources(
     'styles-resource',
     'styles.gresource.xml',
@@ -40,6 +53,7 @@ stylesheet_resource = gnome.compile_resources(
         meson.current_source_dir(),
     ],
     dependencies: [
-        gtk_stylesheet_deps
+        gtk_stylesheet_deps,
+        glass_stylesheet_deps
     ]
 )
