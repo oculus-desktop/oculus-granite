@@ -274,6 +274,23 @@ void pass (uint ms) {
     loop.run ();
 }
 
+/* A window for the case to fill, closed again afterwards */
+Gtk.Window window;
+
+void window_up () {
+    window = new Gtk.Window ();
+}
+
+void window_down () {
+    // GLib also calls this for a case it frees without having run it (-p, a subprocess)
+    if (window == null) {
+        return;
+    }
+
+    window.destroy ();
+    window = null;
+}
+
 void test_date_picker () {
     var picker = new Granite.DatePicker.with_format ("%Y-%m-%d");
     assert_cmpstr (picker.text, CompareOperator.EQ, new DateTime.now_local ().format ("%Y-%m-%d"));
@@ -288,11 +305,10 @@ void test_date_picker () {
     calendar.day_selected ();
     assert_cmpstr (picker.text, CompareOperator.EQ, "2026-03-09");
 
-    var window = new Gtk.Window () { child = picker };
+    window.child = picker;
     window.present ();
     picker.icon_release (Gtk.EntryIconPosition.SECONDARY);
     assert_true (popover.visible);
-    window.destroy ();
 
     var usual = new Granite.DatePicker ();
     assert_cmpstr (usual.format, CompareOperator.EQ, Granite.DateTime.get_default_date_format (false, true, true));
@@ -300,7 +316,7 @@ void test_date_picker () {
 
 void test_toast () {
     var toast = new Granite.Toast ("Saved");
-    var window = new Gtk.Window () { child = toast };
+    window.child = toast;
     window.present ();
     var revealer = (Gtk.Revealer) all (toast, typeof (Gtk.Revealer))[0];
     Granite.Toast.DismissReason[] reasons = {};
@@ -350,7 +366,6 @@ void test_toast () {
     assert_false (revealer.reveal_child);
     assert_cmpint (reasons.length, CompareOperator.EQ, 3);
     assert_true (reasons[2] == Granite.Toast.DismissReason.EXPIRED);
-    window.destroy ();
 }
 
 void test_overlay_bar () {
@@ -471,10 +486,12 @@ int main (string[] args) {
     Test.add_func ("/granite/validated-entry", test_validated_entry);
     Test.add_func ("/granite/back-button", test_back_button);
     Test.add_func ("/granite/time-picker", test_time_picker);
-    Test.add_func ("/granite/date-picker", test_date_picker);
-    Test.add_func ("/granite/toast", test_toast);
     Test.add_func ("/granite/overlay-bar", test_overlay_bar);
     Test.add_func ("/granite/mode-switch", test_mode_switch);
     Test.add_func ("/granite/hyper-text-view", test_hyper_text_view);
+    var in_window = new TestSuite ("granite");
+    in_window.add (new TestCase ("date-picker", window_up, test_date_picker, window_down));
+    in_window.add (new TestCase ("toast", window_up, test_toast, window_down));
+    TestSuite.get_root ().add_suite ((owned) in_window);
     return Test.run ();
 }

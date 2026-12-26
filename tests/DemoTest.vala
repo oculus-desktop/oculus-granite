@@ -57,12 +57,6 @@ private void wait_for (Condition condition) {
     }
 }
 
-private Gtk.Window show (Gtk.Widget page) {
-    var window = new Gtk.Window () { child = page };
-    window.present ();
-    return window;
-}
-
 private bool revealed (Gtk.Widget root) {
     var toast = of_type (root, typeof (Granite.Toast))[0];
     return ((Gtk.Revealer) of_type (toast, typeof (Gtk.Revealer))[0]).reveal_child;
@@ -79,8 +73,25 @@ private Gtk.Window? other_than (Gtk.Window window) {
     return null;
 }
 
+/* A window for the case to fill, closed again afterwards */
+private Gtk.Window window;
+
+private void window_up () {
+    window = new Gtk.Window ();
+}
+
+private void window_down () {
+    // GLib also calls this for a case it frees without having run it (-p, a subprocess)
+    if (window == null) {
+        return;
+    }
+
+    window.destroy ();
+    window = null;
+}
+
 private void test_dialogs () {
-    var parent = new Gtk.Window ();
+    var parent = window;
     var page = new DialogsView (parent);
     parent.child = page;
     parent.present ();
@@ -98,12 +109,12 @@ private void test_dialogs () {
         var toast = (Granite.Toast) of_type (page, typeof (Granite.Toast))[0];
         toast.withdraw ();
     }
-    parent.destroy ();
 }
 
 private void test_toast_page () {
     var page = new ToastView ();
-    var window = show (page);
+    window.child = page;
+    window.present ();
     button_saying (page, "Press Me").clicked ();
     assert_true (revealed (page));
     button_saying (page, "Do Things").clicked ();
@@ -111,7 +122,6 @@ private void test_toast_page () {
     assert_cmpstr (toast.title, CompareOperator.EQ, "Already did the thing");
     assert_cmpint (find (page, (w) => w is Gtk.Label && ((Gtk.Label) w).label == "Did The Thing").length,
                    CompareOperator.EQ, 1);
-    window.destroy ();
 }
 
 private void test_controls () {
@@ -142,7 +152,8 @@ private void test_controls () {
 
 private void test_lists () {
     var page = new ListsView ();
-    var window = show (page);
+    window.child = page;
+    window.present ();
     window.set_default_size (600, 900);
     var list = (Gtk.ListBox) of_type (page, typeof (Gtk.ListBox))[0];
     var separators = (Granite.SwitchModelButton) of_type (page, typeof (Granite.SwitchModelButton))[0];
@@ -161,12 +172,12 @@ private void test_lists () {
     string label;
     assert_true (menu.get_item_attribute (menu.get_n_items () - 1, Menu.ATTRIBUTE_LABEL, "s", out label));
     assert_cmpstr (label, CompareOperator.EQ, "Opened 2 times");
-    window.destroy ();
 }
 
 private void test_welcome () {
     var page = new WelcomeView ();
-    var window = show (page);
+    window.child = page;
+    window.present ();
 
     // Links open in the browser the person has, here one that only writes the address down
     foreach (var choice in new string[] { "Visit Valadoc", "Get Granite Source" }) {
@@ -187,7 +198,6 @@ private void test_welcome () {
     assert_true (hide.visible);
     hide.clicked ();
     assert_false (hide.visible);
-    window.destroy ();
 }
 
 private void test_form () {
@@ -208,7 +218,6 @@ private void test_form () {
 }
 
 private void test_style_and_overlay () {
-    var window = new Gtk.Window ();
     var css = new CSSView (window);
     window.child = css;
     var devel = (Granite.SwitchModelButton) of_type (css, typeof (Granite.SwitchModelButton))[0];
@@ -370,14 +379,16 @@ int main (string[] args) {
     }
     GLib.Application.set_default (app);
 
-    Test.add_func ("/demo/dialogs", test_dialogs);
-    Test.add_func ("/demo/toast", test_toast_page);
     Test.add_func ("/demo/controls", test_controls);
-    Test.add_func ("/demo/lists", test_lists);
-    Test.add_func ("/demo/welcome", test_welcome);
     Test.add_func ("/demo/form", test_form);
-    Test.add_func ("/demo/style-and-overlay", test_style_and_overlay);
     Test.add_func ("/demo/static-pages", test_static_pages);
     Test.add_func ("/demo/application", test_application_page);
+    var in_window = new TestSuite ("demo");
+    in_window.add (new TestCase ("dialogs", window_up, test_dialogs, window_down));
+    in_window.add (new TestCase ("toast", window_up, test_toast_page, window_down));
+    in_window.add (new TestCase ("lists", window_up, test_lists, window_down));
+    in_window.add (new TestCase ("welcome", window_up, test_welcome, window_down));
+    in_window.add (new TestCase ("style-and-overlay", window_up, test_style_and_overlay, window_down));
+    TestSuite.get_root ().add_suite ((owned) in_window);
     return Test.run ();
 }

@@ -301,10 +301,27 @@ private void test_typed_times () {
     assert_cmpstr (picker.text.strip (), CompareOperator.EQ, at (16, 5).format ("%-l:%M %p").strip ());
 }
 
+/* A window for the case to fill, closed again afterwards */
+private Gtk.Window window;
+
+private void window_up () {
+    window = new Gtk.Window ();
+}
+
+private void window_down () {
+    // GLib also calls this for a case it frees without having run it (-p, a subprocess)
+    if (window == null) {
+        return;
+    }
+
+    window.destroy ();
+    window = null;
+}
+
 private void test_time_popover () {
     set_clock ("24h");
     var picker = new Granite.TimePicker ();
-    var window = new Gtk.Window () { child = picker };
+    window.child = picker;
     window.present ();
     picker.time = at (15, 7);
 
@@ -329,13 +346,12 @@ private void test_time_popover () {
             assert_cmpstr (picker.text, CompareOperator.EQ, "09:42");
         }
     }
-    window.destroy ();
 }
 
 private void test_twelve_hour_popover () {
     set_clock ("12h");
     var picker = new Granite.TimePicker.with_format ("%H:%M", "%H:%M");
-    var window = new Gtk.Window () { child = picker };
+    window.child = picker;
     window.present ();
     var popover = popover_of (picker);
     var am = toggle_saying (popover, "AM");
@@ -369,7 +385,6 @@ private void test_twelve_hour_popover () {
     picker.icon_release (Gtk.EntryIconPosition.SECONDARY);
     assert_true (am.active);
     assert_cmpint (hours.get_value_as_int (), CompareOperator.EQ, 12);
-    window.destroy ();
 }
 
 private class Badges {
@@ -538,7 +553,11 @@ int main (string[] args) {
     Test.add_func ("/services/badge/launcher", test_launcher_badge);
     Test.add_func ("/services/badge/without-application", test_badge_without_application);
     Test.add_func ("/services/time-picker/typed", test_typed_times);
-    Test.add_func ("/services/time-picker/popover", test_time_popover);
-    Test.add_func ("/services/time-picker/twelve-hour", test_twelve_hour_popover);
+    var in_group = new TestSuite ("time-picker");
+    in_group.add (new TestCase ("popover", window_up, test_time_popover, window_down));
+    in_group.add (new TestCase ("twelve-hour", window_up, test_twelve_hour_popover, window_down));
+    var in_window = new TestSuite ("services");
+    in_window.add_suite ((owned) in_group);
+    TestSuite.get_root ().add_suite ((owned) in_window);
     return Test.run ();
 }
