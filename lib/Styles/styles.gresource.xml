@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/io/elementary/granite">
-    <file alias="Gtk.css" compressed="true">gtk.css</file>
-    <file alias="Glass.css" compressed="true">glass.css</file>
+    <file alias="Classic.css" compressed="true">classic.css</file>
+    <file alias="Classic-dark.css" compressed="true">classic-dark.css</file>
     <file compressed="true">Assets/color-wheel.png</file>
   </gresource>
 

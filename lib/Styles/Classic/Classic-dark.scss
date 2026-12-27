@@ -1,0 +1,10 @@
+$color-scheme: "dark";
+// Common Styles
+@import 'Index-dark.scss';
+
+// Granite widgets
+@import 'Granite/Index.scss';
+
+// Variables for Granite 9 apps
+@import '_variables.scss';
+@import '_colors.scss';

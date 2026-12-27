@@ -1,0 +1,54 @@
+// The CSS variables that Granite 9 apps use in their own stylesheets, with the values of the system stylesheet.
+// --accent-color comes from StyleManager.
+@import '../Common/_palette.scss';
+
+:root {
+    --accent-color-300: @accent_color_300;
+    --window-radius: 0.5em;
+    --control-radius: 3px;
+    --button-spacing: 6px;
+
+    --duration-in-place: 100ms;
+    --duration-open: 250ms;
+    --duration-close: 200ms;
+    --duration-expand: 200ms;
+    --duration-collapse: 100ms;
+    --ease-in-out: ease-in-out;
+    --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --disabled-opacity: 0.5;
+
+    @if $color-scheme == "light" {
+        --bg-level-0: #{$SILVER_100};
+        --bg-level-1: white;
+        --bg-level-2: #{$SILVER_100};
+        --bg-level-3: #{mix($SILVER_100, $SILVER_300, $weight: 75%)};
+        --bg-level-4: #{mix($SILVER_100, $SILVER_300, $weight: 30%)};
+        --fg-color: #{$BLACK_500};
+        --highlight-color: white;
+        --border-color: rgba(0, 0, 0, 0.2);
+        --toplevel-border-color: rgba(0, 0, 0, 0.2);
+        --error-color: #{$STRAWBERRY_500};
+        --success-color: #{$LIME_700};
+        --warning-color: #{$BANANA_900};
+        --warning-icon-color: #{mix($BANANA_700, $BANANA_900, $weight: 50%)};
+    } @else {
+        --bg-level-0: #{mix($BLACK_300, $BLACK_500, $weight: 50%)};
+        --bg-level-1: #{mix($BLACK_300, $BLACK_500, $weight: 25%)};
+        --bg-level-2: #{$BLACK_500};
+        --bg-level-3: #{mix($BLACK_500, $BLACK_700, $weight: 90%)};
+        --bg-level-4: #{mix($BLACK_500, $BLACK_700, $weight: 45%)};
+        --fg-color: white;
+        --highlight-color: rgba(255, 255, 255, 0.2);
+        --border-color: rgba(0, 0, 0, 0.3);
+        --toplevel-border-color: rgba(0, 0, 0, 0.75);
+        --error-color: #{$STRAWBERRY_300};
+        --success-color: #{$LIME_300};
+        --warning-color: #{$BANANA_100};
+        --warning-icon-color: #{$BANANA_500};
+    }
+
+    --bg-color: var(--bg-level-2);
+    --base-color: var(--bg-level-1);
+    --selected-bg-color: @selected_bg_color;
+    --selected-fg-color: @selected_fg_color;
+}

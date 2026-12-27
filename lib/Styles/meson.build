@@ -32,10 +32,23 @@ gtk_stylesheet_dark_deps = custom_target(
     build_always_stale: true
 )
 
-glass_stylesheet_deps = custom_target(
-    'Glass.scss',
-    input: 'Glass.scss',
-    output: 'glass.css',
+classic_stylesheet_deps = custom_target(
+    'classic.css',
+    input: 'Classic/Classic.scss',
+    output: 'classic.css',
+    command: [
+        sassc,
+        sassc_opts,
+        '@INPUT@',
+        '@OUTPUT@',
+    ],
+    build_always_stale: true
+)
+
+classic_dark_stylesheet_deps = custom_target(
+    'classic-dark.css',
+    input: 'Classic/Classic-dark.scss',
+    output: 'classic-dark.css',
     command: [
         sassc,
         sassc_opts,
@@ -53,7 +66,7 @@ stylesheet_resource = gnome.compile_resources(
         meson.current_source_dir(),
     ],
     dependencies: [
-        gtk_stylesheet_deps,
-        glass_stylesheet_deps
+        classic_stylesheet_deps,
+        classic_dark_stylesheet_deps
     ]
 )
