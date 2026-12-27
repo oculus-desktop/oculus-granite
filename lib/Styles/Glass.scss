@@ -69,8 +69,9 @@ window.glass {
         background-color: transparent;
     }
 
-    // What an app marks as content is solid
-    .background:not(window) {
+    // What an app marks as content is solid. GTK gives tooltips and popovers the class too: a popover's own node would
+    // show as a solid square behind its glass, and a tooltip would lose the dark behind its white text.
+    .background:not(window):not(popover):not(tooltip) {
         background-color: var(--bg-color);
     }
 
