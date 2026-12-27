@@ -13,6 +13,13 @@
     // light style and over a white one in the dark style.
     --glass-stain: 10%;
     --glass-opacity: 75%;
+    // The page of a flat window, which is mostly text: denser than the bars and sidebars
+    --glass-page-opacity: 88%;
+    --glass-page-color: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--bg-level-3), var(--accent-color) var(--glass-stain)) var(--glass-page-opacity),
+        transparent
+    );
 
     --glass-bar-color: color-mix(
         in srgb,
@@ -163,10 +170,62 @@ window.glass {
     }
 }
 
+// A flat window has no bar of its own, so the page and its header are one pane of glass, stained like the sidebar and
+// denser. An app marks such a page "glass-pane" beside "background", so a theme without these rules still paints it
+// solid.
+window.glass {
+    .background.glass-pane {
+        background-color: var(--glass-page-color);
+        backdrop-filter: blur(12px);
+
+        // Lists and views are the pane itself, however they are built. Document text keeps its own background.
+        .view:not(textview),
+        list,
+        listview,
+        columnview,
+        columnview > header > button,
+        gridview {
+            background-color: transparent;
+        }
+
+        .background:not(popover):not(tooltip) {
+            background-color: transparent;
+            backdrop-filter: none;
+        }
+
+        // What stands on the pane is a faint see-through tint rather than a solid block
+        .card,
+        list.boxed-list,
+        list.card,
+        entry,
+        spinbutton,
+        dropdown > button {
+            background-color: color-mix(in srgb, var(--bg-level-1) 50%, transparent);
+        }
+
+        windowcontrols button,
+        columnview > header > button {
+            background-color: transparent;
+        }
+    }
+
+    // The bars of that pane, and of the sidebar beside it, have nothing of their own
+    .background.glass-pane,
+    .sidebar.glass-pane {
+        headerbar,
+        headerbar:backdrop {
+            background: none;
+            box-shadow: none;
+            backdrop-filter: none;
+        }
+    }
+}
+
 // Solid, with no stain, when high contrast is asked for
 @media (prefers-contrast: more) {
     :root {
         --glass-bar-color: var(--bg-level-3);
+        --glass-page-color: var(--bg-level-3);
         --glass-popover-color: var(--bg-level-1);
         --glass-divider-color: var(--toplevel-border-color);
         --brand-glass-opacity: 100%;
@@ -177,5 +236,9 @@ window.glass {
     window.glass,
     window.glass.background {
         background-color: var(--bg-color);
+    }
+
+    window.glass .background.glass-pane {
+        backdrop-filter: none;
     }
 }
