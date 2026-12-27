@@ -88,8 +88,6 @@ public class Granite.StyleManager : Object {
             gtk_settings.gtk_theme_name = FALLBACK_THEME;
         }
 
-        Gtk.StyleContext.add_provider_for_display (display, base_provider, Gtk.STYLE_PROVIDER_PRIORITY_THEME);
-
         if (app_provider != null) {
             Gtk.StyleContext.add_provider_for_display (display, app_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         }
@@ -98,11 +96,28 @@ public class Granite.StyleManager : Object {
         notify["color-scheme"].connect (update_color_scheme);
         Granite.Settings.get_default ().notify["accent-color"].connect (update_accent_color);
 
-        update_accent_color ();
+        gtk_settings.notify["gtk-theme-name"].connect (update_theme);
+
+        update_theme ();
         update_color_scheme ();
 
         var icon_theme = Gtk.IconTheme.get_for_display (display);
         icon_theme.add_resource_path ("/io/elementary/granite");
+    }
+
+    // Tokyo has its own colors, square corners and a hue of each accent, all set by its stylesheet. Under it Granite's
+    // styles go below the theme, so that their variables only fill what the theme leaves out, and no accent is set.
+    private bool is_tokyo () {
+        var name = Gtk.Settings.get_for_display (display).gtk_theme_name;
+        return name != null && name.has_suffix ("-tokyo");
+    }
+
+    private void update_theme () {
+        Gtk.StyleContext.remove_provider_for_display (display, base_provider);
+        Gtk.StyleContext.add_provider_for_display (
+            display, base_provider, Gtk.STYLE_PROVIDER_PRIORITY_THEME - (is_tokyo () ? 1 : 0)
+        );
+        update_accent_color ();
     }
 
     private void update_color_scheme () {
@@ -144,6 +159,10 @@ public class Granite.StyleManager : Object {
         var accent_color = Granite.Settings.get_default ().accent_color.to_string ();
 
         Gtk.StyleContext.remove_provider_for_display (display, accent_provider);
+        if (is_tokyo ()) {
+            return;
+        }
+
         accent_provider.load_from_string (
             "@define-color accent_color %s; :root { --accent-color: %s; }".printf (accent_color, accent_color)
         );
