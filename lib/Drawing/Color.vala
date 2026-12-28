@@ -441,8 +441,10 @@ namespace Granite.Drawing {
                 g = v;
                 b = v;
             } else {
-                var sec_num = (int) Math.floor (h / 60);
-                var frac_sec = h / 60.0 - sec_num;
+                var sector = Math.floor (h / 60);
+                // A hue of 360 is the same as 0
+                var sec_num = (int) sector % 6;
+                var frac_sec = h / 60.0 - sector;
 
                 var p = v * (1 - s);
                 var q = v * (1 - s * frac_sec);

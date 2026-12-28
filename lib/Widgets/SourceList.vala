@@ -1026,7 +1026,9 @@ public class SourceList : Gtk.ScrolledWindow {
 
                 Idle.add (() => {
                     if (parent != null) {
-                        update_item (parent);
+                        // It may have been removed while this was waiting
+                        if (has_item (parent))
+                            update_item (parent);
 
                         // Already updated. No longer needs an update.
                         parent.set_data<bool> (ITEM_PARENT_NEEDS_UPDATE, false);

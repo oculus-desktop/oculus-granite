@@ -64,7 +64,10 @@ public class Granite.SettingsSidebar : Gtk.ScrolledWindow {
         stack.remove.connect (on_sidebar_changed);
 
         listbox.row_selected.connect ((row) => {
-            stack.visible_child = ((SettingsSidebarRow) row).page;
+            // Rebuilding the list unselects its row
+            if (row != null) {
+                stack.visible_child = ((SettingsSidebarRow) row).page;
+            }
         });
 
         listbox.set_header_func ((row, before) => {

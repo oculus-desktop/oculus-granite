@@ -55,6 +55,10 @@ public class Granite.SwitchModelButton : Gtk.ToggleButton {
         var description_revealer = new Gtk.Revealer ();
         description_revealer.add (description_label);
 
+        // While out of the grid, only the signal handlers would hold it: its label would then be freed
+        // in the middle of this button's disposal, while the label is still bound to the button
+        set_data<Gtk.Widget> ("description-revealer", description_revealer);
+
         var button_switch = new Gtk.Switch () {
             valign = Gtk.Align.START
         };
@@ -77,12 +81,20 @@ public class Granite.SwitchModelButton : Gtk.ToggleButton {
             return Gdk.EVENT_STOP;
         });
 
+        // Only while the revealer is in the grid, as it must not outlive the switch's signals
+        GLib.Binding? reveal_binding = null;
         notify["description"].connect (() => {
             if (description == null || description == "") {
-                grid.remove (description_revealer);
-            } else {
+                if (reveal_binding != null) {
+                    reveal_binding.unbind ();
+                    reveal_binding = null;
+                    grid.remove (description_revealer);
+                }
+            } else if (reveal_binding == null) {
                 grid.attach (description_revealer, 0, 1);
-                button_switch.bind_property ("active", description_revealer, "reveal-child", GLib.BindingFlags.SYNC_CREATE);
+                reveal_binding = button_switch.bind_property (
+                    "active", description_revealer, "reveal-child", GLib.BindingFlags.SYNC_CREATE
+                );
             }
         });
     }
