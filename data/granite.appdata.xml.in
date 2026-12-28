@@ -7,7 +7,8 @@
   <name>Granite</name>
   <summary>Build consistent and usable apps more quickly and easily</summary>
   <description>
-    <p>A companion library for GTK and GLib that provides complex widgets and convenience methods designed for use in apps built for elementary OS.</p>
+    <p>A companion library for GTK and GLib that provides complex widgets and convenience methods designed for use in apps built for Oculus Desktop.</p>
+    <p>Based on upstream work by elementary, Inc.</p>
   </description>
   <releases>
     <release version="6.3.0" date="2026-12-11" urgency="medium">
@@ -176,6 +177,6 @@
   </releases>
   <compulsory_for_desktop>Pantheon</compulsory_for_desktop>
   <developer_name>elementary, Inc.</developer_name>
-  <url type="homepage">https://elementary.io</url>
-  <url type="bugtracker">https://github.com/elementary/granite/issues</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/oculus-granite/issues</url>
 </component>

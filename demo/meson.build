@@ -31,17 +31,12 @@ executable(
 
     dependencies: [libgranite_dep],
 
-    install: true,
+    install: get_option('demo'),
 )
 
-applications_dir = join_paths(
-    get_option('prefix'),
-    get_option('datadir'),
-    'applications'
-)
-
-install_data(
-    'io.elementary.granite.demo.desktop',
-    install_dir: applications_dir
-)
-
+if get_option('demo')
+    install_data(
+        'io.elementary.granite.demo.desktop',
+        install_dir: join_paths(get_option('prefix'), get_option('datadir'), 'applications')
+    )
+endif
