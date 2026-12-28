@@ -73,6 +73,7 @@ i18n = import('i18n')
 subdir('lib')
 subdir('data')
 subdir('po')
+subdir('tests')
 
 if get_option('documentation')
     subdir('doc')

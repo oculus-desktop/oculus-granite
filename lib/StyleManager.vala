@@ -40,6 +40,7 @@ public class Granite.StyleManager : Object {
         }
 
         style_managers_by_displays[display] = new StyleManager (display);
+        JoinedMenus.init_for_display (display);
     }
 
     /**
