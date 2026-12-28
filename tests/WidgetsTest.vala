@@ -555,7 +555,26 @@ void test_hyper_text_view () {
     assert_cmpstr (links (replaced)[0], CompareOperator.EQ, "https://example.org/new");
 }
 
+// Never released: its watcher ends the daemon with this process
+private TestDBus bus_daemon;
+
 int main (string[] args) {
+    if (Environment.find_program_in_path ("dbus-daemon") == null) {
+        return 77;
+    }
+    // A bus and a portal of its own, so that nothing depends on the desktop the test runs on. The bus starts before
+    // GTK, and clears the display
+    var display = Environment.get_variable ("DISPLAY");
+    var wayland = Environment.get_variable ("WAYLAND_DISPLAY");
+    bus_daemon = new TestDBus (TestDBusFlags.NONE);
+    bus_daemon.up ();
+    if (display != null) {
+        Environment.set_variable ("DISPLAY", display, true);
+    }
+    if (wayland != null) {
+        Environment.set_variable ("WAYLAND_DISPLAY", wayland, true);
+    }
+    start_portal ();
     if (!Gtk.init_check ()) {
         return 77;
     }

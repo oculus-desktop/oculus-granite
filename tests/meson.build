@@ -6,7 +6,7 @@ test(
 
 test(
     'widgets',
-    executable('test-widgets', 'WidgetsTest.vala', dependencies: libgranite_dep, build_by_default: false),
+    executable('test-widgets', 'WidgetsTest.vala', 'FakePortal.vala', dependencies: libgranite_dep, build_by_default: false),
     env: ['GSETTINGS_BACKEND=memory'],
 )
 
@@ -19,7 +19,7 @@ test(
 if get_option('demo')
     test(
         'demo',
-        executable('test-demo', demo_sources, demo_resources, 'DemoTest.vala',
+        executable('test-demo', demo_sources, demo_resources, 'DemoTest.vala', 'FakePortal.vala',
                    dependencies: [libgranite_dep, dependency('shumate-1.0')], build_by_default: false),
         env: ['GSETTINGS_BACKEND=memory'],
         timeout: 90,
