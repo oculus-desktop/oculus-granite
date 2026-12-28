@@ -13,7 +13,7 @@ Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  dbus-daemon
 BuildRequires:  gcc
 BuildRequires:  gettext
-BuildRequires:  libappstream-glib
+BuildRequires:  /usr/bin/appstreamcli
 BuildRequires:  meson
 BuildRequires:  sassc
 BuildRequires:  vala
@@ -66,7 +66,7 @@ Headers, pkg-config, Vala and GIR files for building against %{name}.
 %find_lang granite-9
 
 %check
-appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/granite-9.metainfo.xml
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/granite-9.metainfo.xml
 xvfb-run -a dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs
 
 %files -f granite-9.lang
