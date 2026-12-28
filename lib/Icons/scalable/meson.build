@@ -23,7 +23,10 @@ categories = [
         ['check-indeterminate-symbolic', 'check-mixed-symbolic'],
         ['pan-end-symbolic', 'pan-start-symbolic-rtl'],
         ['pan-start-symbolic', 'pan-end-symbolic-rtl'],
-        ['pan-up-symbolic', 'adw-expander-arrow-symbolic']
+        ['pan-up-symbolic', 'adw-expander-arrow-symbolic'],
+        # The names GTK and Granite 7 used: the aliases in the resource bundle are not found, its "ui" folder is not searched
+        ['view-conceal-symbolic', 'eye-not-looking-symbolic'],
+        ['view-reveal-symbolic', 'eye-open-negative-filled-symbolic']
     ]]
 ]
 
