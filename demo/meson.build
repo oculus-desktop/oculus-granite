@@ -1,13 +1,8 @@
 subdir('data')
 
-executable(
-    'granite-7-demo',
-
-    gresource,
-
-    'GraniteDemo.vala',
+# Everything but the application itself, which the tests build too
+demo_sources = files(
     'DemoPage.vala',
-
     'Views/AccelLabelView.vala',
     'Views/ApplicationView.vala',
     'Views/BoxView.vala',
@@ -25,6 +20,16 @@ executable(
     'Views/UtilsView.vala',
     'Views/VideoView.vala',
     'Views/WelcomeView.vala',
+)
+demo_resources = gresource
+
+executable(
+    'granite-7-demo',
+
+    gresource,
+
+    'GraniteDemo.vala',
+    demo_sources,
 
     dependencies: [
         libgranite_dep,
