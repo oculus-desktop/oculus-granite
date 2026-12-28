@@ -192,7 +192,8 @@ public class Granite.TimePicker : Gtk.Entry {
     }
 
     private void update_am_pm (int hours) {
-        if (changing_time) {
+        // Choosing the half of the day that is already chosen changes nothing
+        if (changing_time || (hours > 0) == (_time.get_hour () >= 12)) {
             return;
         }
 
@@ -211,19 +212,9 @@ public class Granite.TimePicker : Gtk.Entry {
             var new_hour = hours_spinbutton.get_value_as_int () - time.get_hour ();
 
             if (Granite.DateTime.is_clock_format_12h ()) {
-                if (hours_spinbutton.get_value_as_int () == 12 && am_togglebutton.active = true) {
-                    _time = _time.add_hours (-_time.get_hour ());
-                } else if (hours_spinbutton.get_value_as_int () < 12 && am_togglebutton.active = true) {
-                    _time = _time.add_hours (new_hour);
-                } else if (hours_spinbutton.get_value_as_int () == 12 && pm_togglebutton.active = true) {
-                    _time = _time.add_hours (-_time.get_hour () + 12);
-                } else if (hours_spinbutton.get_value_as_int () < 12 && pm_togglebutton.active = true) {
-                    _time = _time.add_hours (new_hour + 12);
-
-                    if (time.get_hour () <= 12) {
-                        _time = _time.add_hours (12);
-                    }
-                }
+                // 12 starts its half of the day
+                var hour = hours_spinbutton.get_value_as_int () % 12 + (pm_togglebutton.active ? 12 : 0);
+                _time = _time.add_hours (hour - _time.get_hour ());
             } else {
                 _time = _time.add_hours (new_hour);
             }
@@ -247,6 +238,7 @@ public class Granite.TimePicker : Gtk.Entry {
 
         if (Granite.DateTime.is_clock_format_12h ()) {
             am_pm_box.show ();
+            (time.get_hour () < 12 ? am_togglebutton : pm_togglebutton).active = true;
 
             if (time.get_hour () > 12) {
                 hours_spinbutton.set_value (time.get_hour () - 12);
