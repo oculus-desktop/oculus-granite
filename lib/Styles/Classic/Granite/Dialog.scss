@@ -1,0 +1,36 @@
+window.csd.dialog {
+    box-shadow:
+        highlight(),
+        0 0 0 1px $toplevel-border-color,
+        shadow(3);
+
+    &:backdrop {
+        box-shadow:
+            highlight(),
+            0 0 0 1px $toplevel-border-color,
+            shadow(2);
+    }
+
+    .dialog-content-area {
+        margin: rem(12px);
+        margin-top: rem(18px);
+    }
+
+    .dialog-action-area {
+        margin: rem(12px);
+        // Double space between content and actions
+        margin-top: rem(16px);
+
+        button.text-button {
+            min-width: rem(60px);
+        }
+
+        button:dir(ltr) + button {
+            margin-left: rem(6px);
+        }
+
+        button:dir(rtl) + button {
+            margin-right: rem(6px);
+        }
+    }
+}

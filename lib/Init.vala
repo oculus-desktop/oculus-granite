@@ -27,6 +27,8 @@ namespace Granite {
          */
         Gtk.init ();
 
+        JoinedMenus.init ();
+
         unowned var display_manager = Gdk.DisplayManager.@get ();
         display_manager.display_opened.connect (StyleManager.init_for_display);
 

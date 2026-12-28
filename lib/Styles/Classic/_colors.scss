@@ -1,0 +1,188 @@
+// The color classes of Granite.AccentColor, which the system stylesheet knows nothing of.
+image {
+    &.red,
+    &.orange,
+    &.yellow,
+    &.green,
+    &.blue,
+    &.purple,
+    &.brown,
+    &.teal,
+    &.pink,
+    &.gray,
+    &.latte {
+        -gtk-icon-palette: default;
+    }
+
+    &.red {
+        @if $color-scheme == "dark" {
+            color: var(--STRAWBERRY-300);
+        } @else {
+            color: var(--STRAWBERRY-400);
+        }
+    }
+
+    &.orange {
+        @if $color-scheme == "dark" {
+            color: var(--ORANGE-300);
+        } @else {
+            color: var(--ORANGE-600);
+        }
+    }
+
+    &.yellow {
+        @if $color-scheme == "dark" {
+            color: var(--BANANA-400);
+        } @else {
+            color: var(--BANANA-600);
+        }
+    }
+
+    &.green {
+        @if $color-scheme == "dark" {
+            color: var(--LIME-400);
+        } @else {
+            color: var(--LIME-600);
+        }
+    }
+
+    &.blue {
+        @if $color-scheme == "dark" {
+            color: var(--BLUEBERRY-400);
+        } @else {
+            color: var(--BLUEBERRY-500);
+        }
+    }
+
+    &.purple {
+        @if $color-scheme == "dark" {
+            color: var(--GRAPE-300);
+        } @else {
+            color: var(--GRAPE-500);
+        }
+    }
+
+    &.brown {
+        @if $color-scheme == "dark" {
+            color: var(--COCOA-200);
+        } @else {
+            color: var(--COCOA-500);
+        }
+    }
+
+    &.teal  {
+        @if $color-scheme == "dark" {
+            color: var(--MINT-400);
+        } @else {
+            color: var(--MINT-700);
+        }
+    }
+
+    &.pink  {
+        @if $color-scheme == "dark" {
+            color: var(--BUBBLEGUM-200);
+        } @else {
+            color: var(--BUBBLEGUM-400);
+        }
+    }
+
+    &.gray {
+        @if $color-scheme == "dark" {
+            color: var(--SLATE-200);
+        } @else {
+            color: var(--SLATE-400);
+        }
+    }
+
+    &.latte {
+        @if $color-scheme == "dark" {
+            color: var(--LATTE-400);
+        } @else {
+            color: var(--LATTE-700);
+        }
+    }
+
+    &.automatic {
+        color:  var(--accent-color);
+    }
+
+    &.automatic {
+        color: var(--accent-color);
+    }
+}
+
+checkbutton.accent {
+    radio,
+    radio:checked {
+        // Circles extend for visual balance
+        margin: -1px;
+        padding: calc(0.5rem - 2px);
+
+        @if $color-scheme == "dark" {
+            background-clip: padding-box;
+        }
+    }
+
+    &.red radio {
+        background-color: var(--STRAWBERRY-300);
+        -gtk-icon-shadow: 0 1px 1px var(--STRAWBERRY-500);
+    }
+
+    &.orange radio {
+        background-color: var(--ORANGE-300);
+        -gtk-icon-shadow: 0 1px 1px var(--ORANGE-500);
+    }
+
+    &.yellow radio {
+        background-color: var(--BANANA-500);
+        -gtk-icon-shadow: 0 1px 1px var(--BANANA-700);
+    }
+
+    &.green radio {
+        background-color: var(--LIME-500);
+        -gtk-icon-shadow: 0 1px 1px var(--LIME-700);
+    }
+
+    &.blue radio {
+        background-color: var(--BLUEBERRY-500);
+        -gtk-icon-shadow: 0 1px 1px var(--BLUEBERRY-700);
+    }
+
+    &.purple radio {
+        background-color: var(--GRAPE-500);
+        -gtk-icon-shadow: 0 1px 1px var(--GRAPE-700);
+    }
+
+    &.brown radio {
+        background-color: var(--COCOA-300);
+        -gtk-icon-shadow: 0 1px 1px var(--COCOA-500);
+    }
+
+    &.teal radio  {
+        background-color: var(--MINT-500);
+        -gtk-icon-shadow: 0 1px 1px var(--MINT-700);
+    }
+
+    &.pink radio  {
+        background-color: var(--BUBBLEGUM-500);
+        -gtk-icon-shadow: 0 1px 1px var(--BUBBLEGUM-700);
+    }
+
+    &.gray radio {
+        background-color: var(--SLATE-300);
+        -gtk-icon-shadow: 0 1px 1px var(--SLATE-500);
+    }
+
+    &.latte radio {
+        background-color: var(--LATTE-300);
+        -gtk-icon-shadow: 0 1px 1px var(--LATTE-500);
+    }
+
+    &.automatic radio,
+    &.auto radio {
+        background-image: url("resource:///io/elementary/granite/Assets/color-wheel.png");
+        background-position: -1px -1px;
+        background-repeat: no-repeat;
+        background-size: calc(100% + 2px);
+    }
+}

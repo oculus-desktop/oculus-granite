@@ -13,6 +13,8 @@ namespace Granite {
      * Granite.Settings provides a way to share Pantheon desktop settings with applications.
      */
     public class Settings : Object {
+        private const string THEME_NAMESPACE = "io.elementary.settings-daemon.interface";
+
         private Gdk.RGBA? _accent_color = null;
 
         /**
@@ -29,6 +31,21 @@ namespace Granite {
             }
             private set {
                 _accent_color = value;
+            }
+        }
+
+        private bool? _stained_glass = null;
+
+        // Whether the person chose the Stained Glass theme over Watson
+        internal bool stained_glass {
+            get {
+                if (_stained_glass == null) {
+                    setup_theme ();
+                }
+                return _stained_glass;
+            }
+            private set {
+                _stained_glass = value;
             }
         }
 
@@ -96,6 +113,31 @@ namespace Granite {
                 _accent_color = Gdk.RGBA ();
                 _accent_color.parse ("#3689e6");
             }
+        }
+
+        private void setup_theme () {
+            // Watson unless the desktop says otherwise, as on a system that has no such setting
+            _stained_glass = false;
+
+            try {
+                if (portal == null) {
+                    portal = Portal.Settings.get ();
+                }
+
+                portal.setting_changed.connect ((scheme, key, value) => {
+                    if (scheme == THEME_NAMESPACE && key == "theme") {
+                        stained_glass = is_stained_glass (value);
+                    }
+                });
+
+                stained_glass = is_stained_glass (portal.read (THEME_NAMESPACE, "theme").get_variant ());
+            } catch (Error e) {
+                debug (e.message);
+            }
+        }
+
+        private static bool is_stained_glass (GLib.Variant theme) {
+            return theme.is_of_type (VariantType.STRING) && theme.get_string () == "stained-glass";
         }
 
         private Gdk.RGBA parse_color (GLib.Variant color) {

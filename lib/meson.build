@@ -6,6 +6,8 @@ libgranite_sources = files(
     'DateTime.vala',
     'Constants.vala',
     'Init.vala',
+    'JoinedMenus.vala',
+    'JoinedMenusScrolled.c',
     'StyleManager.vala',
 
     'Services/Application.vala',

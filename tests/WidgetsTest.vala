@@ -201,7 +201,9 @@ void test_tool_box () {
     tools.add_top_bar (top);
     tools.add_bottom_bar (bottom);
     assert_true (tools.content == content);
-    assert_true (content.parent == tools);
+    // the content sits in a box that paints behind it on see-through windows
+    assert_true (content.parent.has_css_class ("page"));
+    assert_true (content.parent.parent == tools);
     assert_true (top.parent.has_css_class ("top"));
     assert_true (bottom.parent.has_css_class ("bottom"));
     tools.remove (top);

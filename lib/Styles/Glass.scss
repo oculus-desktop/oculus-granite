@@ -1,0 +1,244 @@
+// Stained Glass: Watson with translucent, blurred headers, sidebars and menus, stained with the accent color. It is the
+// whole of Watson with these rules over it, and StyleManager loads it in place of Watson's. The same look as
+// oculus-stylesheet's _glass.scss, for the apps that use Granite's styles.
+//
+// GTK asks the compositor to blur behind what has a backdrop-filter. A window is see-through only when it has the
+// "glass" style class, and then whatever is not a header or a sidebar has to be painted. A Granite.ToolBox paints its
+// content, and Granite.ToolBox adds the class for a window made of a sidebar and a page. Elsewhere the app does both,
+// usually by giving its content the "background" class. Watson has no rules for the class.
+@import 'Index.scss';
+
+:root {
+    // How much accent is in the glass, and how solid it is. Text on this passes WCAG AA over a black wallpaper in the
+    // light style and over a white one in the dark style.
+    --glass-stain: 10%;
+    --glass-opacity: 75%;
+    // The page of a flat window, which is mostly text: denser than the bars and sidebars
+    --glass-page-opacity: 88%;
+    --glass-page-color: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--bg-level-3), var(--accent-color) var(--glass-stain)) var(--glass-page-opacity),
+        transparent
+    );
+
+    --glass-bar-color: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--bg-level-3), var(--accent-color) var(--glass-stain)) var(--glass-opacity),
+        transparent
+    );
+    --glass-popover-color: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--bg-level-2), var(--accent-color) var(--glass-stain)) var(--glass-opacity),
+        transparent
+    );
+    --glass-divider-color: color-mix(in srgb, var(--toplevel-border-color) 40%, transparent);
+
+    // For an app's header bar in its own colour, which the app styles itself: closer to solid than a neutral bar, and unstained.
+    // The shade makes up some of the contrast white text on it loses over a bright wallpaper.
+    --brand-glass-opacity: 60%;
+    --brand-glass-shade: 8%;
+    --brand-glass-filter: blur(12px);
+}
+
+// The soft light down a bar
+%glass-gradient {
+    background-image: linear-gradient(to bottom, color-mix(in srgb, var(--highlight-color) 20%, transparent), transparent);
+
+    &:backdrop {
+        background-image:
+            linear-gradient(
+                to bottom,
+                color-mix(in srgb, var(--highlight-color) 35%, transparent),
+                color-mix(in srgb, var(--highlight-color) 30%, transparent)
+            );
+    }
+}
+
+popover {
+    > arrow,
+    > contents {
+        background-color: var(--glass-popover-color);
+        backdrop-filter: blur(12px);
+    }
+
+    // The fade over a scrolled menu would be an opaque band
+    > contents undershoot {
+        &.top,
+        &.bottom {
+            background: none;
+        }
+    }
+}
+
+window.glass {
+    &,
+    &.background {
+        background-color: transparent;
+    }
+
+    // What an app marks as content is solid. GTK gives tooltips and popovers the class too: a popover's own node would
+    // show as a solid square behind its glass, and a tooltip would lose the dark behind its white text.
+    .background:not(window):not(popover):not(tooltip) {
+        background-color: var(--bg-color);
+    }
+
+    // Pages keep a solid background. A view paints its own.
+    toolbox:not(.sidebar) > .page {
+        background-color: var(--bg-color);
+    }
+
+    headerbar,
+    toolbox .top headerbar,
+    toolbox .top headerbar:backdrop,
+    actionbar > revealer > box,
+    menubar {
+        @extend %glass-gradient;
+        background-color: var(--glass-bar-color);
+        backdrop-filter: blur(12px);
+    }
+
+    headerbar,
+    toolbox .top headerbar,
+    toolbox .top headerbar:backdrop {
+        border-radius: var(--window-radius) var(--window-radius) 0 0;
+        box-shadow:
+            inset 0 1px 0 0 color-mix(in srgb, var(--highlight-color) 30%, transparent),
+            0 1px 0 0 var(--glass-divider-color);
+    }
+
+    // A sidebar and the header beside it are one pane of glass, with no seam between them: the same tone, the same
+    // gradient and no corner, with one faint divider the whole way up. The window's own corners are on the far sides.
+    .sidebar {
+        background-color: var(--glass-bar-color);
+        backdrop-filter: blur(12px);
+        box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--highlight-color) 30%, transparent);
+
+        &:dir(ltr) {
+            border-right: 1px solid var(--glass-divider-color);
+        }
+
+        &:dir(rtl) {
+            border-left: 1px solid var(--glass-divider-color);
+        }
+
+        // A paned's separator takes a pixel of its own, where the wallpaper would show through unblurred
+        & ~ separator {
+            background: none;
+            border: none;
+            margin-right: -1px;
+            min-width: 1px;
+        }
+
+        & ~ headerbar,
+        & ~ * headerbar {
+            &:dir(ltr) {
+                border-top-left-radius: 0;
+            }
+
+            &:dir(rtl) {
+                border-top-right-radius: 0;
+            }
+        }
+
+        // One layer of glass, however deep the sidebar goes
+        list,
+        listview,
+        .view,
+        .sidebar {
+            background-color: transparent;
+            backdrop-filter: none;
+            border: none;
+            box-shadow: none;
+        }
+
+        // The sidebar's own header shows the sidebar's glass, under the same gradient as the header beside it
+        headerbar,
+        toolbox .top headerbar,
+        .top headerbar {
+            background-color: transparent;
+            backdrop-filter: none;
+            box-shadow: none;
+
+            &:dir(ltr) {
+                border-top-right-radius: 0;
+            }
+
+            &:dir(rtl) {
+                border-top-left-radius: 0;
+            }
+        }
+    }
+}
+
+// A flat window has no bar of its own, so the page and its header are one pane of glass, stained like the sidebar and
+// denser. An app marks such a page "glass-pane" beside "background", so a theme without these rules still paints it
+// solid.
+window.glass {
+    .background.glass-pane {
+        background-color: var(--glass-page-color);
+        backdrop-filter: blur(12px);
+
+        // Lists and views are the pane itself, however they are built. Document text keeps its own background.
+        .view:not(textview),
+        list,
+        listview,
+        columnview,
+        columnview > header > button,
+        gridview {
+            background-color: transparent;
+        }
+
+        .background:not(popover):not(tooltip) {
+            background-color: transparent;
+            backdrop-filter: none;
+        }
+
+        // What stands on the pane is a faint see-through tint rather than a solid block
+        .card,
+        list.boxed-list,
+        list.card,
+        entry,
+        spinbutton,
+        dropdown > button {
+            background-color: color-mix(in srgb, var(--bg-level-1) 50%, transparent);
+        }
+
+        windowcontrols button,
+        columnview > header > button {
+            background-color: transparent;
+        }
+    }
+
+    // The bars of that pane, and of the sidebar beside it, have nothing of their own
+    .background.glass-pane,
+    .sidebar.glass-pane {
+        headerbar,
+        headerbar:backdrop {
+            background: none;
+            box-shadow: none;
+            backdrop-filter: none;
+        }
+    }
+}
+
+// Solid, with no stain, when high contrast is asked for
+@media (prefers-contrast: more) {
+    :root {
+        --glass-bar-color: var(--bg-level-3);
+        --glass-page-color: var(--bg-level-3);
+        --glass-popover-color: var(--bg-level-1);
+        --glass-divider-color: var(--toplevel-border-color);
+        --brand-glass-opacity: 100%;
+        --brand-glass-shade: 0%;
+        --brand-glass-filter: none;
+    }
+
+    window.glass,
+    window.glass.background {
+        background-color: var(--bg-color);
+    }
+
+    window.glass .background.glass-pane {
+        backdrop-filter: none;
+    }
+}

@@ -35,6 +35,7 @@ public class Granite.StyleManager : Object {
         }
 
         style_managers_by_displays[display] = new StyleManager (display);
+        JoinedMenus.init_for_display (display);
     }
 
     /**
@@ -53,9 +54,16 @@ public class Granite.StyleManager : Object {
         Object (display: display);
     }
 
+    // Controls are drawn by the system stylesheet, the GTK theme that the rest of the desktop uses. On top of it go only
+    // the styles of Granite's own widgets and the CSS variables apps are written against.
+    private const string SYSTEM_THEME = "io.elementary.stylesheet.";
+    private const string FALLBACK_THEME = SYSTEM_THEME + "blueberry";
+
+    private bool scheme_overridden = false;
+    private string loaded_resource = "";
+
     static construct {
         base_provider = new Gtk.CssProvider ();
-        base_provider.load_from_resource ("/io/elementary/granite/Gtk.css");
 
         unowned GLib.Application? app = Application.get_default ();
         if (app != null) {
@@ -73,36 +81,80 @@ public class Granite.StyleManager : Object {
     }
 
     construct {
-        Gtk.StyleContext.add_provider_for_display (display, base_provider, Gtk.STYLE_PROVIDER_PRIORITY_THEME);
+        var gtk_settings = Gtk.Settings.get_for_display (display);
+
+        // Granite's styles only work over the system stylesheet. High contrast is left to GTK.
+        var theme = gtk_settings.gtk_theme_name;
+        if (theme == null || !(theme.has_prefix (SYSTEM_THEME) || theme.has_prefix ("HighContrast"))) {
+            gtk_settings.gtk_theme_name = FALLBACK_THEME;
+        }
 
         if (app_provider != null) {
             Gtk.StyleContext.add_provider_for_display (display, app_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
         }
 
-        var gtk_settings = Gtk.Settings.get_for_display (display);
-        gtk_settings.gtk_theme_name = "Granite-empty";
         gtk_settings.notify["gtk-interface-color-scheme"].connect (update_color_scheme);
-
-        var granite_settings = Granite.Settings.get_default ();
-        granite_settings.notify["accent-color"].connect (update_accent_color);
         notify["color-scheme"].connect (update_color_scheme);
+        Granite.Settings.get_default ().notify["accent-color"].connect (update_accent_color);
 
-        update_accent_color ();
+        gtk_settings.notify["gtk-theme-name"].connect (update_theme);
+
+        update_theme ();
         update_color_scheme ();
 
         var icon_theme = Gtk.IconTheme.get_for_display (display);
         icon_theme.add_resource_path ("/io/elementary/granite");
     }
 
+    // Tokyo has its own colors, square corners and a hue of each accent, all set by its stylesheet. Under it Granite's
+    // styles go below the theme, so that their variables only fill what the theme leaves out, and no accent is set.
+    private bool is_tokyo () {
+        var name = Gtk.Settings.get_for_display (display).gtk_theme_name;
+        return name != null && name.has_suffix ("-tokyo");
+    }
+
+    private void update_theme () {
+        Gtk.StyleContext.remove_provider_for_display (display, base_provider);
+        Gtk.StyleContext.add_provider_for_display (
+            display, base_provider, Gtk.STYLE_PROVIDER_PRIORITY_THEME - (is_tokyo () ? 1 : 0)
+        );
+        update_accent_color ();
+    }
+
     private void update_color_scheme () {
-        Gtk.InterfaceColorScheme provider_color_scheme = LIGHT;
-        if (color_scheme == DARK || (color_scheme == DEFAULT && Gtk.Settings.get_for_display (display).gtk_interface_color_scheme == DARK)) {
-            provider_color_scheme = DARK;
+        var gtk_settings = Gtk.Settings.get_for_display (display);
+
+        // An application's own choice goes into GTK's setting, and is taken out again to follow the system once more
+        if (color_scheme != DEFAULT) {
+            scheme_overridden = true;
+            if (gtk_settings.gtk_interface_color_scheme != color_scheme) {
+                gtk_settings.gtk_interface_color_scheme = color_scheme;
+            }
+        } else if (scheme_overridden) {
+            scheme_overridden = false;
+            gtk_settings.reset_property ("gtk-interface-color-scheme");
         }
 
-        base_provider.prefers_color_scheme = provider_color_scheme;
+        // GTK picks the dark variant of the system stylesheet from this setting only
+        var dark = gtk_settings.gtk_interface_color_scheme == DARK;
+        if (gtk_settings.gtk_application_prefer_dark_theme != dark) {
+            gtk_settings.gtk_application_prefer_dark_theme = dark;
+            // Since GTK 4.20 that also pins the color scheme as the application's own choice, and the system's changes
+            // are ignored from then on. When the application follows the system, hand the scheme back to it.
+            if (color_scheme == DEFAULT) {
+                gtk_settings.reset_property ("gtk-interface-color-scheme");
+                dark = gtk_settings.gtk_interface_color_scheme == DARK;
+            }
+        }
+
+        var resource = "/io/elementary/granite/%s.css".printf (dark ? "Classic-dark" : "Classic");
+        if (resource != loaded_resource) {
+            loaded_resource = resource;
+            base_provider.load_from_resource (resource);
+        }
+
         if (app_provider != null) {
-            app_provider.prefers_color_scheme = provider_color_scheme;
+            app_provider.prefers_color_scheme = dark ? Gtk.InterfaceColorScheme.DARK : Gtk.InterfaceColorScheme.LIGHT;
         }
     }
 
@@ -114,7 +166,13 @@ public class Granite.StyleManager : Object {
         var accent_color = Granite.Settings.get_default ().accent_color.to_string ();
 
         Gtk.StyleContext.remove_provider_for_display (display, accent_provider);
-        accent_provider.load_from_string (":root { --accent-color: %s; }".printf (accent_color));
+        if (is_tokyo ()) {
+            return;
+        }
+
+        accent_provider.load_from_string (
+            "@define-color accent_color %s; :root { --accent-color: %s; }".printf (accent_color, accent_color)
+        );
         Gtk.StyleContext.add_provider_for_display (display, accent_provider, Gtk.STYLE_PROVIDER_PRIORITY_THEME + 2);
     }
 }
