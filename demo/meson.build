@@ -1,8 +1,5 @@
-executable(
-    'granite-demo',
-
-    'GraniteDemo.vala',
-
+# The pages, which the tests build too
+demo_views = files(
     'Views/AccelLabelView.vala',
     'Views/AlertViewView.vala',
     'Views/ApplicationView.vala',
@@ -24,6 +21,13 @@ executable(
     'Views/ToastView.vala',
     'Views/UtilsView.vala',
     'Views/WelcomeView.vala',
+)
+
+executable(
+    'granite-demo',
+
+    'GraniteDemo.vala',
+    demo_views,
 
     dependencies: [libgranite_dep],
 

@@ -67,6 +67,7 @@ subdir('data')
 subdir('demo')
 subdir('icons')
 subdir('po')
+subdir('tests')
 
 if get_option('documentation')
     subdir('doc')
