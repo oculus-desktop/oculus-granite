@@ -138,6 +138,12 @@ public class Granite.StyleManager : Object {
         var dark = gtk_settings.gtk_interface_color_scheme == DARK;
         if (gtk_settings.gtk_application_prefer_dark_theme != dark) {
             gtk_settings.gtk_application_prefer_dark_theme = dark;
+            // Since GTK 4.20 that also pins the color scheme as the application's own choice, and the system's changes
+            // are ignored from then on. When the application follows the system, hand the scheme back to it.
+            if (color_scheme == DEFAULT) {
+                gtk_settings.reset_property ("gtk-interface-color-scheme");
+                dark = gtk_settings.gtk_interface_color_scheme == DARK;
+            }
         }
 
         var resource = "/io/elementary/granite/%s.css".printf (dark ? "Classic-dark" : "Classic");
