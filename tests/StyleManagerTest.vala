@@ -10,18 +10,23 @@ private void follows_the_system_after_an_override () {
     var style_manager = Granite.StyleManager.get_default ();
     var system = gtk_settings.gtk_interface_color_scheme;
 
+    // GTK reads the stylesheet's dark or light variant when the theme is named
+    var named = 0;
+    gtk_settings.notify["gtk-theme-name"].connect (() => named++);
+
     style_manager.color_scheme = DARK;
-    assert_true (gtk_settings.gtk_application_prefer_dark_theme);
+    assert_cmpint (gtk_settings.gtk_interface_color_scheme, CompareOperator.EQ, Gtk.InterfaceColorScheme.DARK);
+    assert_cmpint (named, CompareOperator.EQ, 1);
 
     style_manager.color_scheme = DEFAULT;
-    assert_false (gtk_settings.gtk_application_prefer_dark_theme);
+    assert_cmpint (named, CompareOperator.EQ, 2);
     assert_cmpint (gtk_settings.gtk_interface_color_scheme, CompareOperator.EQ, system);
 }
 
 public static int main (string[] args) {
     Test.init (ref args);
     Gtk.init ();
-    // Setting the old dark switch is deprecated, and GTK says so
+    // Granite warns when the portal here has no settings to give it
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR);
     Test.log_set_fatal_handler (() => false);
     Granite.init ();

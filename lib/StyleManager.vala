@@ -60,6 +60,7 @@ public class Granite.StyleManager : Object {
     private const string FALLBACK_THEME = SYSTEM_THEME + "blueberry";
 
     private bool scheme_overridden = false;
+    private int drawn_variant = -1;
     private string loaded_resource = "";
 
     static construct {
@@ -135,16 +136,12 @@ public class Granite.StyleManager : Object {
             gtk_settings.reset_property ("gtk-interface-color-scheme");
         }
 
-        // GTK picks the dark variant of the system stylesheet from this setting only
+        // GTK reads the dark variant of the system stylesheet when the theme is named, not when the color scheme changes:
+        // name it again. (Writing gtk-application-prefer-dark-theme did that too, but GTK 4.20 deprecated it.)
         var dark = gtk_settings.gtk_interface_color_scheme == DARK;
-        if (gtk_settings.gtk_application_prefer_dark_theme != dark) {
-            gtk_settings.gtk_application_prefer_dark_theme = dark;
-            // Since GTK 4.20 that also pins the color scheme as the application's own choice, and the system's changes
-            // are ignored from then on. When the application follows the system, hand the scheme back to it.
-            if (color_scheme == DEFAULT) {
-                gtk_settings.reset_property ("gtk-interface-color-scheme");
-                dark = gtk_settings.gtk_interface_color_scheme == DARK;
-            }
+        if ((int) dark != drawn_variant) {
+            drawn_variant = (int) dark;
+            gtk_settings.notify_property ("gtk-theme-name");
         }
 
         var resource = "/io/elementary/granite/%s.css".printf (dark ? "Classic-dark" : "Classic");

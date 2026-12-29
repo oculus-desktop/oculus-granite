@@ -13,7 +13,9 @@
  *   var mode_switch = new ModeSwitch.from_icon_name ("display-brightness-symbolic", "weather-clear-night-symbolic");
  *   mode_switch.primary_icon_tooltip_text = _("Light background");
  *   mode_switch.secondary_icon_tooltip_text = _("Dark background");
- *   mode_switch.bind_property ("active", gtk_settings, "gtk_application_prefer_dark_theme");
+ *   mode_switch.notify["active"].connect (() => {
+ *       gtk_settings.gtk_interface_color_scheme = mode_switch.active ? Gtk.InterfaceColorScheme.DARK : LIGHT;
+ *   });
  * }}}
  */
 public class Granite.ModeSwitch : Gtk.Box {
